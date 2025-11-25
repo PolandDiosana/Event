@@ -1,0 +1,137 @@
+═══════════════════════════════════════════════════════════════
+    EVENTS REGISTRATION SYSTEM - QUICK REFERENCE CARD
+═══════════════════════════════════════════════════════════════
+
+📊 TOTAL POINTS: 20
+   • Events Management: 4 pts
+   • Participants Management: 4 pts
+   • Participant Registration: 3 pts
+   • Monitoring: 9 pts
+
+═══════════════════════════════════════════════════════════════
+🗄️ DATABASE TABLES (3 TABLES)
+═══════════════════════════════════════════════════════════════
+
+1. EVENTS
+   evCode (PK), evName, evDate, evVenue, evRFee
+
+2. PARTICIPANTS
+   partID (PK), evCode (FK), partFName, partLName, partDRate
+
+3. REGISTRATION
+   regCode (PK), partID (FK), regDate, regFPaid, regPMode
+
+═══════════════════════════════════════════════════════════════
+🔑 KEY FORMULAS
+═══════════════════════════════════════════════════════════════
+
+Registration Fee:
+   regFPaid = evRFee - (evRFee × partDRate / 100)
+
+Total Discounts:
+   Total = (count × evRFee) - sum(regFPaid)
+
+═══════════════════════════════════════════════════════════════
+📋 MODULE 1: EVENTS MANAGEMENT (4 pts)
+═══════════════════════════════════════════════════════════════
+
+1. ADD: INSERT INTO events (evName, evDate, evVenue, evRFee) VALUES (...)
+2. UPDATE: UPDATE events SET ... WHERE evCode=...
+3. DELETE: DELETE FROM events WHERE evCode=...
+4. VIEW: SELECT * FROM events ORDER BY evCode
+
+═══════════════════════════════════════════════════════════════
+📋 MODULE 2: PARTICIPANTS MANAGEMENT (4 pts)
+═══════════════════════════════════════════════════════════════
+
+1. ADD: INSERT INTO participants (evCode, partFName, partLName, partDRate) VALUES (...)
+2. UPDATE: UPDATE participants SET ... WHERE partID=...
+3. DELETE: DELETE FROM participants WHERE partID=...
+4. VIEW: SELECT p.*, e.evName FROM participants p LEFT JOIN events e ON p.evCode = e.evCode
+
+═══════════════════════════════════════════════════════════════
+📋 MODULE 3: PARTICIPANT REGISTRATION (3 pts)
+═══════════════════════════════════════════════════════════════
+
+1. REGISTER: 
+   - Get participant: SELECT p.*, e.evRFee FROM participants p JOIN events e...
+   - Calculate: regFPaid = evRFee - (evRFee × partDRate / 100)
+   - Insert: INSERT INTO registration (partID, regDate, regFPaid, regPMode) VALUES (...)
+
+2. COMPUTE FEE: regFPaid = evRFee - (evRFee × partDRate / 100)
+
+3. VIEW: SELECT r.*, p.partFName, p.partLName, e.evName 
+         FROM registration r
+         JOIN participants p ON r.partID = p.partID
+         JOIN events e ON p.evCode = e.evCode
+         ORDER BY r.regDate DESC
+
+═══════════════════════════════════════════════════════════════
+📋 MODULE 4: MONITORING (9 pts)
+═══════════════════════════════════════════════════════════════
+
+FILTER (1 pt):
+   WHERE e.evName = '...'
+
+DISPLAY COLUMNS (4 pts):
+   • Event's Name
+   • Participant's Full Name (CONCAT)
+   • Registration Date
+   • Registration Fee Paid
+
+AGGREGATES (4 pts):
+   • COUNT(*) AS record_count (1 pt)
+   • SUM(r.regFPaid) AS total_fees_paid (1 pt)
+   • (count × evRFee) - sum (2 pts)
+
+SQL:
+   SELECT e.evName, CONCAT(p.partFName, ' ', p.partLName), 
+          r.regDate, r.regFPaid
+   FROM registration r
+   JOIN participants p ON r.partID = p.partID
+   JOIN events e ON p.evCode = e.evCode
+   WHERE e.evName = '...'
+   ORDER BY r.regDate DESC
+
+   SELECT COUNT(*), SUM(r.regFPaid), e.evRFee
+   FROM registration r
+   JOIN participants p ON r.partID = p.partID
+   JOIN events e ON p.evCode = e.evCode
+   WHERE e.evName = '...'
+
+═══════════════════════════════════════════════════════════════
+💡 PHP PATTERNS
+═══════════════════════════════════════════════════════════════
+
+Connection:
+   require_once '../config/db_connection.php';
+
+Form Handling:
+   if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+       if (isset($_POST['action'])) {
+           $action = $_POST['action'];
+           if ($action == 'add') { ... }
+       }
+   }
+
+Query:
+   $sql = "SELECT ...";
+   $result = mysqli_query($conn, $sql);
+   $row = mysqli_fetch_assoc($result);
+
+═══════════════════════════════════════════════════════════════
+✅ CHECKLIST
+═══════════════════════════════════════════════════════════════
+
+□ All 4 modules accessible
+□ Events: Add, Update, Delete, View
+□ Participants: Add, Update, Delete, View
+□ Registration: Register, Calculate, View
+□ Monitoring: Filter, Display, Aggregates
+□ Database has 3 tables
+□ Foreign keys set
+□ Fee calculation correct
+□ Records ordered DESC
+
+═══════════════════════════════════════════════════════════════
+

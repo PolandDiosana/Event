@@ -1,5 +1,5 @@
 <?php
-// Events Registration Monitoring
+// Event Monitoring - View with filter and aggregates
 require_once '../config/db_connection.php';
 
 // Get all events
@@ -37,13 +37,15 @@ if ($selectedEvent) {
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Events Registration Monitoring</title>
+    <title>Event Monitoring</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
     <div class="container">
-        <h1>Events Registration Monitoring</h1>
-        <nav><a href="../index.php">Home</a></nav>
+        <h1>Event Monitoring</h1>
+        <nav>
+            <a href="../index.php">Home</a>
+        </nav>
         
         <!-- FILTER -->
         <div class="section">
@@ -62,7 +64,7 @@ if ($selectedEvent) {
                 </select>
                 <button type="submit">Filter</button>
                 <?php if ($selectedEvent): ?>
-                    <a href="monitoring_view.php" class="btn-secondary">Clear</a>
+                    <a href="event_monitoring.php" class="btn-secondary">Clear</a>
                 <?php endif; ?>
             </form>
         </div>
@@ -108,15 +110,18 @@ if ($selectedEvent) {
                         <div class="agg-grid">
                             <div class="agg-item">
                                 <strong>Number of Records:</strong>
-                                <span class="agg-value"><?php echo $agg['count']; ?></span>                            
+                                <span class="agg-value"><?php echo $agg['count']; ?></span>
+                                <small>(using count())</small>
                             </div>
                             <div class="agg-item">
                                 <strong>Total Registration Fees Paid:</strong>
-                                <span class="agg-value">Php <?php echo number_format($agg['total'], 2); ?></span>                      
+                                <span class="agg-value">Php <?php echo number_format($agg['total'], 2); ?></span>
+                                <small>(using sum())</small>
                             </div>
                             <div class="agg-item">
                                 <strong>Total Amount of Discounts:</strong>
                                 <span class="agg-value">Php <?php echo number_format($total_discounts, 2); ?></span>
+                                <small>(count × evRFee - sum)</small>
                             </div>
                         </div>
                     </div>
